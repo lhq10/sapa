@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bản đồ lịch trình Sa Pa 20–23/8</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,"Segoe UI",sans-serif;color:#17324d;background:#f5f1e8}
+    #map{height:100%;width:100%}.panel{position:absolute;z-index:1000;left:16px;top:16px;width:330px;max-height:calc(100% - 32px);overflow:auto;background:#fffdf8ee;backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 8px 30px #17324d33;padding:18px;box-sizing:border-box}
+    h1{font-size:21px;line-height:1.2;margin:0 0 6px}p{margin:5px 0 12px;line-height:1.4}.small{font-size:12px;color:#597083}.day{border:0;border-radius:11px;color:white;padding:10px 12px;margin:7px 0;width:100%;text-align:left;font-weight:700;cursor:pointer}.d1{background:#e74c3c}.d2{background:#258b6d}.d3{background:#7b61b3}.all{background:#17324d}
+    .legend{font-size:13px;line-height:1.55;margin-top:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.warn{background:#fff4ce;border-left:4px solid #e7a700;padding:9px;border-radius:7px;margin-top:12px;font-size:12px}.num{background:#17324d;color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;font-weight:800;box-shadow:0 2px 6px #0005}.leaflet-popup-content{line-height:1.45}.leaflet-popup-content b{font-size:14px}.gm{display:inline-block;margin-top:6px;color:#1367d1;text-decoration:none;font-weight:600}.roadbook{margin-top:14px}.daycard{border-top:1px solid #dce4e8;padding:12px 0}.daycard h2{font-size:15px;margin:0 0 7px}.total{font-size:12px;font-weight:700;color:#425d72;margin-bottom:7px}.leg{display:grid;grid-template-columns:49px 1fr;gap:7px;border-left:3px solid var(--c);padding:5px 0 6px 8px;margin:5px 0;font-size:12px}.leg .time{font-weight:800;color:#17324d}.leg b{display:block;font-size:12px}.leg em{font-style:normal;color:#60788b}.distance{display:inline-block;background:#edf2f5;border-radius:12px;padding:2px 6px;margin-top:3px;font-weight:700}.spotinfo{max-width:260px}.spotinfo .tag{color:#597083;font-size:12px}
+    @media(max-width:650px){.panel{left:8px;top:8px;width:calc(100% - 16px);max-height:42%;padding:12px}#map{height:100%}}
+  </style>
+</head>
+<body>
+<div id="map"></div>
+<section class="panel">
+  <h1>Sa Pa · hành trình 3 ngày</h1>
+  <p class="small">21–23/08/2026 · tuyến xe máy tính từ A25 Premium, 29 Thác Bạc</p>
+  <button class="day all" onclick="showAll()">Xem toàn bộ hành trình</button>
+  <button class="day d1" onclick="focusDay(0)">Ngày 1 · Fansipan + Thác Tình Yêu</button>
+  <button class="day d2" onclick="focusDay(1)">Ngày 2 · Tả Van + Ô Quy Hồ</button>
+  <button class="day d3" onclick="focusDay(2)">Ngày 3 · Best View + Bản Mòng</button>
+  <div class="legend"><span class="dot" style="background:#e74c3c"></span>Ngày 1<br><span class="dot" style="background:#258b6d"></span>Ngày 2<br><span class="dot" style="background:#7b61b3"></span>Ngày 3<br>★ Điểm nổi bật &nbsp; 🛏 Khách sạn</div>
+  <div class="warn">Các điểm “De Mong”, “Sailing Sapa” và Best View được đặt theo khu vực ghi trong lịch trình; hãy bấm “Mở Google Maps” để kiểm tra pin trước khi đi.</div>
+  <div id="roadbook" class="roadbook"><div id="daycard0"></div><div id="daycard1"></div><div id="daycard2"></div></div>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map',{zoomControl:false}).setView([22.326,103.835],12);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const P={
+ hotel:[22.3365,103.8410,'🛏 A25 Premium Sa Pa','29 Thác Bạc · điểm xuất phát/kết thúc mỗi ngày','Khách sạn trung tâm; thuận tiện đi bộ ra quảng trường và Sun Plaza.'],
+ breakfast:[22.3357,103.8428,'Bún chả Nga Cảnh','Ăn sáng ngày 1','Nên ăn gọn và đổ xăng trước khi nhận xe.'],
+ rental:[22.3340,103.8429,'Thuê xe máy','04 Mường Hoa','Kiểm tra phanh, lốp, đèn và chụp lại hiện trạng xe.'],
+ cable:[22.3342033,103.8393764,'★ Ga Fansipan','Đi tàu/cáp treo lên đỉnh Fansipan','Mang áo khoác; nhiệt độ trên đỉnh thường thấp hơn trung tâm, thời tiết đổi nhanh.'],
+ peak:[22.303428,103.775211,'★ Đỉnh Fansipan 3.143 m','Chặng này đi cáp treo, không phải đường xe máy','Đi bộ nhiều bậc; nên dự phòng thời gian xếp hàng và sương mù.'],
+ love:[22.34734,103.77243,'★ Thác Tình Yêu','VQG Hoàng Liên · đi bộ từ trạm kiểm lâm','Đường QL4D nhiều cua; từ cổng tiếp tục đi bộ khoảng 1 giờ khứ hồi.'],
+ dinner1:[22.3347,103.8437,'Hoa Sơn Tra','Ăn nướng tối ngày 1','Điểm trong lịch trình có sẵn liên kết Google Maps.'],
+ tavan:[22.301805,103.889432,'★ Bản Tả Van','Ruộng bậc thang, bản làng','Đường dốc và có đoạn hẹp; trời mưa cần chạy chậm, ưu tiên phanh số.'],
+ demong:[22.2965,103.8995,'De Mong Sapa','Cafe/homestay, khu Giàng Tả Chải · pin ước tính','Điểm ngắm thung lũng; tên trong file là “Demong cafe”.'],
+ sailing:[22.3040,103.8890,'Sailing Sapa','Ăn trưa · pin khu Tả Van, cần xác nhận','Nên gọi hoặc kiểm tra pin chính xác trước ngày đi.'],
+ pass:[22.3580,103.7690,'★ Đèo Ô Quy Hồ','Điểm ngắm hoàng hôn trên QL4D','Mang áo gió; tránh về quá muộn vì sương và tầm nhìn giảm nhanh.'],
+ dinner2:[22.3350,103.8420,'Lẩu Ô Quý Hồ','Ăn tối khu trung tâm','Pin đại diện khu trung tâm; kiểm tra đúng chi nhánh trước khi đi.'],
+ best:[22.2945,103.8820,'★ Best View Sapa','Săn mây · pin khu Hầu Thào, cần xác nhận','Đi sớm; khả năng có mây phụ thuộc thời tiết và độ ẩm.'],
+ banmong:[22.3224,103.8470,'★ Bản Mòng Resort & Funfair','Trượt núi · sườn núi Hàm Rồng','Dự kiến 7:00–9:00; nên xác nhận giờ mở cửa và điều kiện vận hành máng trượt.']
+};
+const days=[
+ {name:'Ngày 1 · 22/08',color:'#e74c3c',pts:['hotel','breakfast','rental','cable','hotel','love','hotel','dinner1'],times:['06:00','07:00','07:30','08:00','12:00','14:00','18:00','19:00'],approx:[300,250,500,500,16000,16000,700]},
+ {name:'Ngày 2 · 23/08',color:'#258b6d',pts:['hotel','tavan','demong','sailing','hotel','pass','hotel','dinner2'],times:['06:30','07:00','08:00','11:30','12:30','14:00','18:00','19:00'],approx:[11000,2200,1600,10500,17000,17000,600]},
+ {name:'Ngày 3',color:'#7b61b3',pts:['hotel','best','banmong','hotel'],times:['05:30','06:00','07:00','10:00'],approx:[10000,8000,3000]}
+];
+const groups=days.map(()=>L.featureGroup().addTo(map));
+function gmaps(p){return 'https://www.google.com/maps/search/?api=1&query='+p[0]+','+p[1]}
+days.forEach((d,di)=>{
+ let seen=new Set();
+ d.pts.forEach((key,i)=>{if(seen.has(key))return;seen.add(key);const p=P[key];
+  const icon=L.divIcon({className:'',html:`<div class="num" style="background:${d.color}">${i+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+  L.marker([p[0],p[1]],{icon}).bindPopup(`<div class="spotinfo"><b>${p[2]}</b><br><span class="tag">${p[3]}</span><br><br>${p[4]}<br><a class="gm" target="_blank" href="${gmaps(p)}">Mở Google Maps ↗</a></div>`).addTo(groups[di]);
+ });
+ // Đường xe máy thật được OSRM tính trên mạng lưới đường OpenStreetMap khi file mở có Internet.
+ const road=d.pts.filter(k=>k!=='peak').map(k=>L.latLng(P[k][0],P[k][1]));
+ const coords=road.map(p=>`${p.lng},${p.lat}`).join(';');
+ fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`)
+  .then(r=>r.json()).then(x=>{if(!x.routes?.[0])throw Error('no route');const route=x.routes[0],line=route.geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(line,{color:'#fff',opacity:.9,weight:8}).addTo(groups[di]);L.polyline(line,{color:d.color,opacity:.9,weight:5}).addTo(groups[di]);renderDay(di,route.legs,route.distance,route.duration);})
+  .catch(()=>{L.polyline(road,{color:d.color,opacity:.75,weight:4,dashArray:'7 7'}).addTo(groups[di]);const legs=d.approx.map(m=>({distance:m,duration:m/30000*3600})),total=d.approx.reduce((a,b)=>a+b,0);renderDay(di,legs,total,total/30000*3600,true)});
+});
+// Cáp treo Fansipan được vẽ nét đứt để phân biệt với đường bộ.
+L.polyline([[P.cable[0],P.cable[1]],[P.peak[0],P.peak[1]]],{color:'#e74c3c',weight:4,dashArray:'8 8'}).bindTooltip('Cáp treo Fansipan').addTo(groups[0]);
+function focusDay(i){groups.forEach((g,j)=>j===i?map.addLayer(g):map.removeLayer(g));map.fitBounds(groups[i].getBounds().pad(.18));}
+function showAll(){groups.forEach(g=>map.addLayer(g));const b=L.featureGroup(groups).getBounds();map.fitBounds(b.pad(.10));}
+function fmtKm(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km'}
+function fmtMin(s){const m=Math.round(s/60);return m<60?'~'+m+' phút':'~'+Math.floor(m/60)+'g '+(m%60)+'p'}
+function renderDay(di,legs,total,seconds,estimated=false){const d=days[di],roadKeys=d.pts.filter(k=>k!=='peak');let html=`<div class="daycard" style="--c:${d.color}"><h2>${d.name}</h2><div class="total">Xe máy: ${estimated?'ước tính ':''}${fmtKm(total)} · ${fmtMin(seconds)} chạy thuần túy</div>`;legs.forEach((leg,i)=>{const a=P[roadKeys[i]],b=P[roadKeys[i+1]],time=d.times[d.pts.indexOf(roadKeys[i])];html+=`<div class="leg"><div class="time">${time}</div><div><b>${a[2]} → ${b[2]}</b><em>${b[3]}</em><br><span class="distance">${estimated?'≈ ':''}${fmtKm(leg.distance)} · ${fmtMin(leg.duration)}</span></div></div>`});if(di===0)html+=`<div class="leg"><div class="time">08:00</div><div><b>Ga cáp treo → đỉnh Fansipan</b><em>Cáp treo, không cộng vào km xe máy</em><br><span class="distance">≈ 6,3 km đường cáp · 15–20 phút/chiều</span></div></div>`;html+='</div>';document.querySelector('#daycard'+di).innerHTML=html}
+showAll();
+</script>
+</body>
+</html>
